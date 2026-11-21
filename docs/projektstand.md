@@ -23,7 +23,7 @@ ohne einzelne Fonds oder Firmen zu nennen.
 
 | Messgrösse | Wert |
 |---|---|
-| N-PORT 3. Quartal 2026 | 14'066 Meldungen, rund 5.6 Mio. Positionen, 0 Zeilen abgelehnt |
+| N-PORT 3. Quartal 2026 | 14'066 Meldungen, rund 5.6 Mio. Positionen, 0 Zeilen abgelehnt; doppelte Meldungen nur bei identischem Inhalt zusammengeführt, 9 Meldungen mit verschiedenem Inhalt bleiben offen |
 | Gemeldete Emittenten-LEI bei GLEIF vorhanden | 99.97 % |
 | Wertpapiere mit bestätigtem LEI | 116'216 ISIN; sie stehen für 73 % der Positionen mit gültiger ISIN |
 | Widersprüchliche Meldungen | 2'707 ISIN, bleiben offen |
@@ -31,13 +31,13 @@ ohne einzelne Fonds oder Firmen zu nennen.
 | Zugeordnetes Fondsgewicht im Pilot | 90–98 % je Fonds (vor den Fondsmeldungen: 44–81 %) |
 | Belege aus dem EU-Emissionshandel mit Namensprüfung | alle |
 | Herkunftsprüfung der aktiven Datenstände | 171 von 171 Dateien bestätigt |
-| Automatische Tests | 398 bestanden |
+| Automatische Tests | 401 bestanden |
 
 ## Nächste Schritte
 
-1. Doppelte Fondsmeldungen am selben Tag inhaltlich vergleichen: nur bei identischen
-   Positionen eine übernehmen, sonst offen lassen.
-2. Auch gespeicherte Abfragen (Wikidata, GLEIF) mit Prüfsumme beim Abruf festhalten.
+1. Auch gespeicherte Abfragen (Wikidata, GLEIF) mit Prüfsumme beim Abruf festhalten.
+2. Ein zweites Quartal der US-Fondsmeldungen einlesen, damit mehr Wertpapiere zwei
+   unabhängige Bestätigungen erreichen.
 3. Danach: weitere Länder und Fondsquellen, schriftliche Lizenzbestätigungen, erst dann
    echte Ergebnisse auf der Website.
 

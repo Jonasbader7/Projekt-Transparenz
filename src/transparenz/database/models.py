@@ -249,7 +249,8 @@ class NportSubmissionRow(_Versioned, Base):
     net_assets: Mapped[float | None] = mapped_column(Float, nullable=True)
     # Serien-ID, sonst «CIK» + CIK des Registranten; leer = nicht bestimmbar (fund_keys)
     fund_key: Mapped[str | None] = mapped_column(String(16), nullable=True)
-    # current | superseded | earlier_period | tie | no_series | notice (sec_nport.py)
+    # current | superseded | earlier_period | tie | duplicate | no_series | notice
+    # (sec_nport.py; duplicate = inhaltlich identischer Gleichstand, D-062)
     selection: Mapped[str] = mapped_column(String(16))
 
 

@@ -51,7 +51,7 @@ from transparenz.services.provenance import ProvenanceError, describe_file
 
 FORMAT = "transparenz-nport/1"
 # Erhöhen, wenn Lese-, Prüf- oder Auswahlregeln ändern: neues Manifest = neuer Datenstand.
-RULE_VERSION = "2026-11-15.2"
+RULE_VERSION = "2026-11-20.1"  # D-062: identische Gleichstände
 SOURCE_KEY = "sec_nport"
 SOURCE_FOLDER = "raw/external/sec_nport"
 DOWNLOAD_BASE = "https://www.sec.gov/files/dera/data/form-n-port-data-sets/"
@@ -446,6 +446,79 @@ def select_filings(submissions: Iterable[NportSubmission]) -> dict[tuple[str, st
     return result
 
 
+def resolve_identical_ties(submissions: Iterable[NportSubmission],
+                           selection: dict[tuple[str, str], str],
+                           fingerprints: dict[tuple[str, str], str]
+                           ) -> dict[tuple[str, str], str]:
+    """Gleichstände mit inhaltlich identischen Positionen zusammenführen (D-062).
+
+    Unsere Regel: Eine Gruppe ``tie`` (gleicher Fonds, gleicher Stichtag, gleiches spätestes
+    Einreichdatum) wird nur aufgelöst, wenn **alle** Meldungen der Gruppe denselben
+    Fingerabdruck ihrer Positionen samt Kennungszeilen haben. Dann gilt eine davon wie eine
+    gewöhnliche Meldung (``current`` bzw. ``earlier_period``), die übrigen werden
+    ``duplicate``. Welche gilt, ändert keine Zahl, weil der Inhalt gleich ist; genommen wird
+    die kleinste (Quartal, Accession), damit das Ergebnis wiederholbar ist. Unterscheidet sich
+    auch nur eine Meldung oder fehlt ein Fingerabdruck, bleibt die ganze Gruppe ``tie``.
+    """
+    subs = list(submissions)
+    funds = fund_keys(subs)
+    result = dict(selection)
+    latest: dict[str, date] = {}
+    groups: dict[tuple[str, date], list[tuple[str, str]]] = defaultdict(list)
+    for sub in subs:
+        key = (sub.quarter, sub.accession)
+        fund = funds[key]
+        if fund is None or selection[key] in ("notice", "no_series"):
+            continue
+        latest[fund] = max(latest.get(fund, sub.report_date), sub.report_date)
+        if selection[key] == "tie":
+            groups[(fund, sub.report_date)].append(key)
+    for (fund, period), keys in groups.items():
+        prints = {fingerprints.get(key) for key in keys}
+        if len(keys) < 2 or None in prints or len(prints) != 1:
+            continue
+        keep = min(keys)
+        for key in keys:
+            result[key] = "duplicate"
+        result[keep] = "current" if period == latest[fund] else "earlier_period"
+    return result
+
+
+# Gemeldete Felder für den Fingerabdruck (abgeleitete Felder wie ``isin`` folgen daraus).
+_PRINT_HOLDING_COLS = tuple(c for c in NportHolding.model_fields
+                            if c not in ("quarter", "accession", "holding_id"))
+_PRINT_IDENTIFIER_COLS = tuple(c for c in NportIdentifier.model_fields
+                               if c not in ("quarter", "holding_id", "identifier_id"))
+
+
+def holdings_fingerprint(conn: Any, version_id: int, quarter: str, accession: str) -> str:
+    """SHA-256 über alle Positionen einer Meldung samt Kennungszeilen, ohne laufende Nummern.
+
+    Reihenfolge und Nummerierung der Zeilen zählen nicht; jede Position wird mit ihren
+    (sortierten) Kennungszeilen zu einer Zeile, die Zeilen werden sortiert gehasht.
+    """
+    holdings = conn.exec_driver_sql(
+        f"SELECT holding_id, {', '.join(_PRINT_HOLDING_COLS)} FROM nport_holdings "
+        "WHERE dataset_version_id = ? AND accession = ? AND quarter = ?",
+        (version_id, accession, quarter)).fetchall()
+    identifiers: dict[int, list[str]] = defaultdict(list)
+    ids = [row[0] for row in holdings]
+    if ids:
+        wanted = set(ids)
+        for row in conn.exec_driver_sql(
+                f"SELECT holding_id, {', '.join(_PRINT_IDENTIFIER_COLS)} FROM nport_identifiers "
+                "WHERE dataset_version_id = ? AND quarter = ? AND holding_id BETWEEN ? AND ?",
+                (version_id, quarter, min(ids), max(ids))):
+            if row[0] in wanted:
+                identifiers[row[0]].append(repr(tuple(row[1:])))
+    lines = sorted(repr(tuple(row[1:])) + "|" + ";".join(sorted(identifiers[row[0]]))
+                   for row in holdings)
+    digest = hashlib.sha256()
+    for line in lines:
+        digest.update(line.encode("utf-8") + b"\n")
+    return f"{len(lines)}:{digest.hexdigest()}"
+
+
 # ------------------------------------------------------------------------ Manifest
 
 
@@ -587,7 +660,8 @@ def parse_manifest(content: bytes, root: Path, config_key: str = SOURCE_KEY) -> 
     selection = Counter(select_filings(submissions).values())
     if selection.get("tie"):
         ds.warn(f"{selection['tie']} Meldungen mit gleichem Einreichdatum für dieselbe Serie "
-                "und denselben Stichtag: keine gewählt.")
+                "und denselben Stichtag; beim Schreiben werden Gruppen mit inhaltlich "
+                "identischen Positionen zusammengeführt (D-062), die übrigen bleiben offen.")
     ds.warn("Daten «as filed» der Fonds; die SEC garantiert die Richtigkeit nicht.")
     ds.data_as_of = max((s.report_date for s in submissions), default=None)
     return ds
@@ -658,6 +732,10 @@ def write_nport(session: Session, version_id: int, parsed: ParsedDataset) -> int
     if again.counts() != expected:
         raise RuntimeError("Zweiter Lesedurchgang weicht vom geprüften ersten ab – Abbruch.")
     selection = select_filings(submissions)
+    ties = [key for key, value in selection.items() if value == "tie"]
+    if ties:
+        prints = {key: holdings_fingerprint(conn, version_id, *key) for key in ties}
+        selection = resolve_identical_ties(submissions, selection, prints)
     funds = fund_keys(submissions)
     rows = []
     for s in submissions:

@@ -2,6 +2,24 @@
 
 Neueste Einträge oben.
 
+## 20.11.2026 – Claude (Opus 5.5): Identische N-PORT-Doppelmeldungen (D-062)
+
+- Auftrag Jonas: «Ja, nur identische» (Gleichstände nur bei vollständig identischem Inhalt
+  zusammenführen).
+- **Umbau:** `sec_nport.holdings_fingerprint` (SHA-256 über gemeldete Felder samt
+  Kennungszeilen, ohne laufende Nummern und Reihenfolge) und `resolve_identical_ties`; neuer
+  Auswahlwert `duplicate`; Regelversion `2026-11-20.1`.
+- **Lauf:** `nport-update --force` (Datenstand 3) und `security-master-build`, nacheinander.
+  3 von 6 Gruppen zusammengeführt, 141 Positionen mehr im gültigen Stand; Wertpapierstamm
+  ohne Status- oder LEI-Änderung (Zahlen in D-062). Kein Vergleichslauf der Fondskette:
+  Kette unverändert, im Pilot ändert sich nur die angezeigte Belegstärke von 20 Positionen.
+  Die bessere Lizenzlesung aus D-061 zeigt sich im Herkunftsabschnitt des Stamms.
+- **Geprüft:** pytest 401 bestanden (2 neu, fiktiv), Ruff sauber. Website: Projektstand
+  nachgeführt und neu erzeugt. Ein Testlauf hing einmal ohne Ausgabe (über 10 Minuten,
+  abgebrochen); zwei folgende Läufe bestanden in 21 und 34 Sekunden. Ursache nicht gefunden.
+- Skills: keine verwendet. Werkzeuge: Shell, Dateiwerkzeuge, Hintergrundlauf mit
+  Benachrichtigung. Keine Downloads, kein Netz, kein Push.
+
 ## 20.11.2026 – Claude (Opus 5.5): Website auf den aktuellen Stand, Push
 
 - Auftrag Jonas: «Stop, einfach mal wieder pushen bitte… Website verbessern, auf den

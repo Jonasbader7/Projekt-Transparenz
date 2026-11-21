@@ -1,5 +1,35 @@
 # Entscheidungslog
 
+## 20.11.2026 – Phase 2: N-PORT-Doppelmeldungen (Claude, Auftrag Jonas)
+
+### D-062 Gleichstehende N-PORT-Meldungen nur bei identischem Inhalt zusammenführen
+- **Entscheid (Jonas: «Ja, nur identische»):** Eine Gruppe gleichstehender Meldungen (gleicher
+  Fonds, gleicher Stichtag, gleiches spätestes Einreichdatum, bisher alle `tie`) wird nur
+  aufgelöst, wenn **alle** Meldungen der Gruppe denselben Inhalt haben: Fingerabdruck
+  (SHA-256) über alle gemeldeten Felder jeder Position samt ihren Kennungszeilen, ohne
+  laufende Nummern und Reihenfolge (`sec_nport.holdings_fingerprint`). Dann gilt eine Meldung
+  wie gewohnt (`current` bzw. `earlier_period`), die übrigen heissen neu `duplicate`. Weicht
+  auch nur eine Meldung ab, bleibt die ganze Gruppe `tie`, auch wenn ein Teil identisch ist.
+- **Welche gilt:** die kleinste (Quartal, Accession). Das ist keine Wahl nach Nummernfolge im
+  Sinn von D-054: Der Inhalt ist gleich, also ändert die Wahl keine Zahl; sie macht das
+  Ergebnis nur wiederholbar.
+- **Umsetzung:** Auswahl wie bisher (`select_filings`), danach beim Schreiben
+  `resolve_identical_ties` (rein funktional, getestet). Regelversion `2026-11-20.1`,
+  dadurch neuer Datenstand.
+- **Wirkung (Datenstand 3):** Von 15 gleichstehenden Meldungen in 6 Gruppen wurden 3 Gruppen
+  zusammengeführt (je 2 identische Meldungen, darunter einmal Original und Berichtigung):
+  3 Meldungen `current`, 3 `duplicate`, 141 Positionen mehr im gültigen Stand (4'626'995). 9
+  Meldungen bleiben `tie`: zwei grosse Gruppen ohne Serien-ID, in denen je eine Meldung keine
+  einzige Zeile mit den übrigen, untereinander identischen teilt, und eine Gruppe Original
+  und Berichtigung mit verschiedenen Positionen (59 und 58).
+- **Wertpapierstamm danach:** 398'262 ISIN (+11, alle ohne gemeldeten LEI); bestätigt
+  unverändert 116'216; kein Statuswechsel, kein anderer LEI. Bei 127 ISIN ändern nur Zähler
+  (Fonds, Positionen), bei 10 davon eine unabhängige Gruppe mehr. Im Pilot betrifft das 20
+  Positionen, nur die angezeigte Belegstärke; Zuordnung, Messung und Belege hängen am Status
+  und am LEI und bleiben gleich. Deshalb kein Vergleichslauf (Fondskette unverändert).
+- **Offen:** Ob die zwei grossen Gruppen Teilportfolios, Korrekturen oder Fehlmeldungen sind,
+  sagt die Quelle nicht. Sie bleiben offen, bis eine Regel aus der Quelle begründbar ist.
+
 ## 20.11.2026 – Phase 2: Herkunftsprüfung im Update-System (Claude, Auftrag Jonas)
 
 ### D-061 Jeder aktive Datenstand wird vor der Nutzung gegen seine Prüfsummen geprüft

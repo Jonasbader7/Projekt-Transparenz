@@ -10,8 +10,9 @@ Pilotverfahren gemessen (D-057), Freigabe der Namenssuche je Region an der N-POR
 (D-058), N-PORT-Konsens als Kennungsweg vor Wikidata (D-059), fehlende GLEIF-Namen offline
 aus der Liste Level 1 (D-060), Herkunftsprüfung jedes aktiven Datenstands im
 Update-System (D-061). Phasen 0 und 1 abgeschlossen. Ziel laut Auftrag: alle börsenkotierten
-Aktien und Fonds weltweit, automatisch zugeordnet, firmentauglich (D-049). Offen in Phase 2:
-N-PORT-Doppelmeldungen.
+Aktien und Fonds weltweit, automatisch zugeordnet, firmentauglich (D-049). Identische
+N-PORT-Doppelmeldungen zusammengeführt (D-062); offen in Phase 2: Herkunft der
+Abfrage-Zwischenspeicher im Pilot.
 
 | Baustein | Stand |
 |---|---|
@@ -24,7 +25,7 @@ N-PORT-Doppelmeldungen.
 | Kriterienmodell | Schema 2, Profil «streng» 1.1, 12 aktive Kriterien, 7 Beziehungstypen (D-045–D-048) |
 | Zuordnung | im Pilot mit `--security-master`: menschlicher Entscheid → **N-PORT-Konsens (D-059)** → Wikidata → Registernummer → GLEIF-Namenssuche (freigegeben in Europa und Asien-Pazifik, D-058, nie gegen den Konsens); ohne Stamm wie bisher. Fehlende GLEIF-Namen der N-PORT-LEI und der Töchter aus der lokalen Liste Level 1 (D-060) |
 | Website (`site/`) | fiktive Demo; neu Seite «Projektstand» (`docs/projektstand.md`, Messwerte ohne Namen) und Methodik «Zuordnung» und «Herkunft» (20.11.2026) |
-| Tests | **399 bestanden** (1 neu für Projektstand und Methodik der Website), Ruff sauber |
+| Tests | **401 bestanden** (2 neu für identische Doppelmeldungen), Ruff sauber |
 
 ## Wertpapierstamm ISIN → LEI (Phase 2, Messwerte ohne Namen)
 
@@ -33,7 +34,7 @@ GLEIF Level 1 vom 15.11., Level 2 vom 11.11., N-CEN 2025q4–2026q3). Regeln: D-
 
 | Messgrösse | Wert |
 |---|---|
-| Umfang | 398'251 ISIN aus 4'161'239 Positionen (gültige ISIN, «current», ohne 11'455 Derivate) |
+| Umfang | 398'262 ISIN aus 4'161'378 Positionen (gültige ISIN, «current», ohne Derivate); N-PORT-Datenstand 3 (D-062) |
 | Bestätigt | **116'216 ISIN** = 47.17 % der 246'398 ISIN mit gemeldetem LEI; **73.43 % der Positionen**; 19'530 verschiedene LEI |
 | Nur eine Gesellschaft | 127'258 ISIN (5.71 % der Positionen) |
 | Widerspruch | 2'707 ISIN (3.49 % der Positionen): übrige 2'059, Mutter/Tochter 210, inaktiv 186, Nachfolger 125, gleiche Gruppe 55, Fondsstruktur 37 |
@@ -50,7 +51,7 @@ GLEIF Level 1 vom 15.11., Level 2 vom 11.11., N-CEN 2025q4–2026q3). Regeln: D-
 ## SEC N-PORT, Quartal 2026q3 (Messwerte, ohne Namen)
 
 Quelle: Qualitätsbericht `C:\TransparenzDaten\processed\nport\quality_report.json`
-(Datenstand 2, Regelversion 2026-11-15.2). Gemeldet von den Fonds («as filed»).
+(Datenstand 3, Regelversion 2026-11-20.1). Gemeldet von den Fonds («as filed»).
 
 | Messgrösse | Wert |
 |---|---|
@@ -58,8 +59,8 @@ Quelle: Qualitätsbericht `C:\TransparenzDaten\processed\nport\quality_report.js
 | Meldungen | 13'938 Original, 128 Berichtigungen; eingereicht Juli–September 2026 |
 | Welche Monate öffentlich | bei **100 %** der Meldungen liegt der Stichtag im Quartalsendmonat des Geschäftsjahrs (nur 3. Monat je Geschäftsquartal); Stichtage meist Mai–Juli 2026; Median 57 Tage bis zur Einreichung |
 | Fonds | 13'908 (13'199 Serien, 709 Registranten ohne Serie); 13'902 mit gültigem Stand («current») |
-| Nicht gewählt | 15 Meldungen unentschieden (gleicher Tag, gleicher Stichtag), davon 7 von 2 Registranten ohne Serie mit 902'141 Positionen (wohl Doppelmeldungen); 34 ersetzt, 115 älterer Stichtag |
-| Positionen im gültigen Stand | 4'626'854 |
+| Nicht gewählt | 9 Meldungen unentschieden (gleicher Tag, gleicher Stichtag, Inhalt verschieden), davon 7 von 2 Registranten ohne Serie; 3 identische Doppelmeldungen zusammengeführt (`duplicate`, D-062); 34 ersetzt, 115 älterer Stichtag |
+| Positionen im gültigen Stand | 4'626'995 |
 | mit gültiger ISIN | 90.18 % (fehlt 9.59 %, nur ungültige 0.22 %, mehrere verschiedene 0) |
 | mit gültigem Emittenten-LEI | 72.79 % («N/A» 27.21 %, ungültig 57 Fälle) |
 | beides gültig | 68.29 %; 399'511 verschiedene ISIN, 28'586 verschiedene Emittenten-LEI |
@@ -67,7 +68,7 @@ Quelle: Qualitätsbericht `C:\TransparenzDaten\processed\nport\quality_report.js
 | Gewichtssumme je Meldung | Median 100.00 %; 81.64 % der Meldungen zwischen 95 und 105 % (Derivate, Leerverkäufe, Verbindlichkeiten) |
 | LEI bei GLEIF (Liste Level 1 vom 15.11.2026) | von 28'586 Emittenten-LEI: **99.97 % vorhanden** (10 fehlen), Rechtsträger **aktiv 98.66 %** (inaktiv 316, Duplikat/annulliert 57), Datensatz gepflegt (ISSUED) 72.41 %, überfällig (LAPSED) 26.24 %; gewichtet nach Positionen aktiv 99.58 %, aktiv und gepflegt 80.69 % |
 | Serien-LEI der Fonds | 13'821 gemeldet, 100 % bei GLEIF, aktiv 99.35 %, gepflegt 95.43 % |
-| Laufzeit / Speicher | Import rund 19–22 Minuten, GLEIF-Abgleich rund 4 Minuten (danach zwischengespeichert); Datenbank 4.8 GB (davon rund 2.4 GB ersetzter erster Stand) |
+| Laufzeit / Speicher | Import rund 19–22 Minuten, GLEIF-Abgleich rund 4 Minuten (danach zwischengespeichert); Datenbank 7.3 GB (davon rund 4.8 GB zwei ersetzte Stände) |
 
 ## Für die nächste Session
 
@@ -81,7 +82,7 @@ Quelle: Qualitätsbericht `C:\TransparenzDaten\processed\nport\quality_report.js
 5. N-PORT-Regeln ändern = `RULE_VERSION` in `ingestion/sec_nport.py` erhöhen, dann
    `nport-update --force` (rund 20 Minuten, im Hintergrund laufen lassen).
 6. Einstieg Phase 2: Daten in `C:\TransparenzDaten\processed\nport.sqlite`, aktiver
-   Datenstand 2 (`dataset_versions.status = 'active'`). Tabellen `nport_submissions`
+   Datenstand 3 (`dataset_versions.status = 'active'`). Tabellen `nport_submissions`
    (`fund_key`, `selection = 'current'`, `registrant_lei`, `cik`), `nport_holdings`
    (`isin`, `issuer_lei`, `issuer_lei_status`, `asset_cat`), `nport_identifiers`.
    Meldende Gesellschaft = Registrant (CIK); «unabhängig» heisst seit D-056 verschiedene
@@ -148,24 +149,19 @@ Schweizer Exportgeneration (täglicher Task), deshalb Ausgangsstand immer frisch
 
 ## Nächste drei Schritte
 
-1. **Doppelmeldungen** (gleicher Tag, gleicher Stichtag, gleiches Nettovermögen) inhaltlich
-   vergleichen: nur bei identischen Positionen eine übernehmen, sonst offen lassen. Gemessen
-   am 20.11.2026 (nur lesend, noch keine Regel): 15 Meldungen in 6 Gruppen. 3 Gruppen mit je
-   2 Meldungen vollständig identisch; 2 grosse Gruppen ohne Serien-ID mit je einer Meldung,
-   die keine einzige Zeile mit den übrigen (untereinander identischen) teilt; 1 Gruppe
-   Original und Berichtigung am selben Tag, verschieden (59 und 58 Positionen). Regel noch
-   offen: bei teilweise identischen Gruppen nichts übernehmen oder nur die identischen?
-2. **Abfrage-Zwischenspeicher des Pilots** (Wikidata, GLEIF) mit Begleitdatei schreiben, damit
+1. **Abfrage-Zwischenspeicher des Pilots** (Wikidata, GLEIF) mit Begleitdatei schreiben, damit
    auch sie gegen eine beim Abruf festgehaltene Prüfsumme geprüft werden (heute nur
    «erzeugt», siehe Grenzen).
-3. **Namensvergleich Position ↔ GLEIF** für nicht-lateinische Rechtsnamen messen (42
+2. **Namensvergleich Position ↔ GLEIF** für nicht-lateinische Rechtsnamen messen (42
    Abweichungen im Bericht, meist chinesische, japanische oder koreanische Rechtsnamen):
    prüfen, ob die transliterierten GLEIF-Namen sie erklären. Nur Anzeige, entscheidet nichts.
+3. **Zweites N-PORT-Quartal** (2026q2, nur nach Zustimmung zum Download, rund 440 MB): mehr
+   Fonds und Meldungen je ISIN, damit mehr Papiere zwei unabhängige Gesellschaften erreichen.
 
 ## Offene Fragen (nur Grundsätzliches)
 
-1. Ersetzten ersten N-PORT-Stand (rund 2.4 GB, falsche Fondsregel, aus dem Archiv
-   reproduzierbar) aus `nport.sqlite` löschen?
+1. Die zwei ersetzten N-PORT-Stände (zusammen rund 4.8 GB, aus dem Archiv reproduzierbar)
+   aus `nport.sqlite` löschen? Auf C: sind noch rund 20 GB frei.
 2. Ordner `analytics-dashboard-update/` (nicht Teil dieses Projekts): verschieben oder löschen?
 3. Später, vor jeder Veröffentlichung: schriftliche Lizenzbestätigungen (SEC, FI,
    EU-Kommission) und einmalige Rechtsprüfung (Kosten).
@@ -190,7 +186,8 @@ Standard selbst und kennzeichnen sie als unsere Bewertungsentscheidung (D-049).
 - Website zeigt nur fiktive Demodaten. Echte Daten bleiben lokal.
 - N-PORT: nur US-registrierte Fonds, nur der dritte Monat je Geschäftsquartal. Ob eine
   Berichtigung immer die ganze Meldung ersetzt, ist nicht verifiziert (unsere Regel, D-054).
-  Doppelmeldungen am selben Tag bleiben unentschieden.
+  Doppelmeldungen am selben Tag werden nur bei identischem Inhalt zusammengeführt (D-062);
+  9 Meldungen mit verschiedenem Inhalt bleiben unentschieden.
 - Pilot ist nicht Teil des Update-Systems; FI, EU-ETS und GEM ohne Lizenzsperre. FI und
   EU-ETS tragen keine benannte Lizenz (Bericht: «keine benannte Lizenz»).
 - Abfrage-Zwischenspeicher (Wikidata, GLEIF) haben keine Begleitdatei; ihr Stand und ihre
@@ -206,8 +203,8 @@ Standard selbst und kennzeichnen sie als unsere Bewertungsentscheidung (D-049).
 | Schweizer Rechtseinheiten (GLEIF CH, Zefix) | 801'732 |
 | Wikidata weltweit | 15'624 Firmen-/Ticker-Kandidaten |
 | SEC-Marktkatalog | 44'085 Einträge (USA) |
-| SEC N-PORT 2026q3 | 14'066 Meldungen, 5'627'083 Positionen (Archiv 441 MB, Datenbank 4.8 GB) |
-| Wertpapierstamm | 398'251 ISIN, davon 116'216 bestätigt (Datei 87 MB) |
+| SEC N-PORT 2026q3 | 14'066 Meldungen, 5'627'083 Positionen (Archiv 441 MB, Datenbank 7.3 GB mit zwei ersetzten Ständen) |
+| Wertpapierstamm | 398'262 ISIN, davon 116'216 bestätigt (Datei 87 MB) |
 | GLEIF-Liste Level 1 | 3'494'789 LEI-Datensätze, Stand 15.11.2026 (Archiv 486 MB, CC0) |
 | SwissPRTR | 247 Standorte; 22'860 Emissionszeilen |
 | Speicher | `C:\TransparenzDaten` rund 3.9 GB; Festplatte 34 GB frei |

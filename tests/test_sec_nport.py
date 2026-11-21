@@ -32,6 +32,7 @@ from transparenz.ingestion.sec_nport import (
     classify_lei,
     download_quarter,
     fund_keys,
+    resolve_identical_ties,
     select_filings,
 )
 from transparenz.services.nport_catalog import quality_report
@@ -204,6 +205,33 @@ def test_selection_amendment_tie_earlier_period_and_no_series():
                    "30": "current", "31": "notice", "32": "no_series", "33": "current"}
 
 
+def test_identical_ties_are_merged_only_when_every_filing_matches():
+    subs = [
+        sub("9999999999-26-000051", "S999999906", "2026-07-31", "2026-09-01"),
+        sub("9999999999-26-000050", "S999999906", "2026-07-31", "2026-09-01", "NPORT-P/A"),
+        sub("9999999999-26-000060", "S999999907", "2026-07-31", "2026-09-01"),
+        sub("9999999999-26-000061", "S999999907", "2026-07-31", "2026-09-01"),
+        sub("9999999999-26-000062", "S999999907", "2026-07-31", "2026-09-01"),
+        sub("9999999999-26-000070", "S999999908", "2026-04-30", "2026-06-01"),
+        sub("9999999999-26-000071", "S999999908", "2026-04-30", "2026-06-01"),
+        sub("9999999999-26-000072", "S999999908", "2026-07-31", "2026-09-01"),
+        sub("9999999999-26-000080", "S999999909", "2026-07-31", "2026-09-01"),
+        sub("9999999999-26-000081", "S999999909", "2026-07-31", "2026-09-01"),
+    ]
+    selection = select_filings(subs)
+    prints = {("2026q3", f"9999999999-26-0000{n}"): value for n, value in {
+        "50": "2:aa", "51": "2:aa",              # identisch (Original und Berichtigung)
+        "60": "3:bb", "61": "3:bb", "62": "3:cc",  # zwei gleich, eine anders
+        "70": "1:dd", "71": "1:dd",              # identisch, früherer Stichtag
+        "80": "1:ee"}.items()}                   # 81 ohne Fingerabdruck
+    get = {acc[-2:]: value for (_, acc), value in
+           resolve_identical_ties(subs, selection, prints).items()}
+    assert get == {"50": "current", "51": "duplicate",
+                   "60": "tie", "61": "tie", "62": "tie",
+                   "70": "earlier_period", "71": "duplicate", "72": "current",
+                   "80": "tie", "81": "tie"}
+
+
 def test_fund_key_uses_registrant_only_without_any_series():
     keys = fund_keys([
         sub("9999999999-26-000040", None, "2026-07-31", "2026-09-01", cik="0009999901"),
@@ -245,6 +273,41 @@ def test_update_reads_zip_validates_and_records_run(tmp_path, manager, session_f
         assert ("FUND_REPORTED_HOLDING.tsv", 6, 6) in stats
     again = manager.run_source("sec_nport", force=True)
     assert again.status == UpdateStatus.UNVERAENDERT
+
+
+def test_identical_tied_filings_count_once_and_different_ones_stay_open(
+        tmp_path, manager, session_factory):
+    tables = default_tables()
+    t1, t2, t3, t4 = (f"9999999999-26-00009{i}" for i in range(1, 5))
+    for acc, series in ((t1, "S999999903"), (t2, "S999999903"),
+                        (t3, "S999999904"), (t4, "S999999904")):
+        tables["SUBMISSION.tsv"].append(
+            {"ACCESSION_NUMBER": acc, "FILING_DATE": "01-SEP-2026", "SUB_TYPE": "NPORT-P",
+             "REPORT_ENDING_PERIOD": "31-DEC-2026", "REPORT_DATE": "31-JUL-2026",
+             "IS_LAST_FILING": "N"})
+        tables["REGISTRANT.tsv"].append({"ACCESSION_NUMBER": acc, "CIK": "9999998",
+                                         "REGISTRANT_NAME": "Fiktiv Trust Zwei", "LEI": "N/A"})
+        tables["FUND_REPORTED_INFO.tsv"].append(
+            {"ACCESSION_NUMBER": acc, "SERIES_NAME": "Fiktiv Gleichstand", "SERIES_ID": series,
+             "SERIES_LEI": "", "TOTAL_ASSETS": "50", "NET_ASSETS": "50"})
+    # t1 und t2: gleicher Inhalt in anderer Reihenfolge und mit anderen laufenden Nummern
+    tables["FUND_REPORTED_HOLDING.tsv"] += [
+        holding(t1, 31), holding(t1, 32, BALANCE="7"),
+        holding(t2, 42, BALANCE="7"), holding(t2, 41),
+        holding(t3, 51), holding(t4, 61, BALANCE="8")]
+    tables["IDENTIFIERS.tsv"] += [
+        identifier(31, 301, ISIN_A), identifier(32, 302, ISIN_B),
+        identifier(41, 401, ISIN_A), identifier(42, 402, ISIN_B),
+        identifier(51, 501, ISIN_A), identifier(61, 601, ISIN_A)]
+    place(tmp_path, zip_bytes(tables))
+    outcome = manager.run_source("sec_nport", force=True)
+    assert outcome.status == UpdateStatus.ERFOLGREICH, outcome
+    assert any("D-062" in w for w in outcome.warnings)
+    with session_factory() as session:
+        selection = dict(session.execute(text(
+            "SELECT accession, selection FROM nport_submissions")).all())
+    assert {a: selection[a] for a in (t1, t2, t3, t4)} == {
+        t1: "current", t2: "duplicate", t3: "tie", t4: "tie"}
 
 
 def test_quality_report_counts_current_filings_only(tmp_path, manager, session_factory):
