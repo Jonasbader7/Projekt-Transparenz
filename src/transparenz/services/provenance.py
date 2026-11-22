@@ -6,9 +6,13 @@ festhielt. Vor jeder Verwendung wird die Datei neu gehasht und mit diesem Wert v
 
 - ``verified``    Prüfsumme stimmt mit der Begleitdatei überein
 - ``derived``     aus einem geprüften Archiv entpackt; CRC-32 stimmt mit dem Archiveintrag
-- ``generated``   von uns erzeugt (Export, Abfrage-Zwischenspeicher); Prüfsumme festgehalten,
-                  ``derived_from`` nennt, woraus bzw. wann
+- ``recorded_later`` Begleitdatei erst nach dem Abruf geschrieben (ältere Abfrage-Zwischenspeicher);
+                  belegt nur, dass die Datei seither unverändert ist
+- ``generated``   von uns erzeugt (Export); Prüfsumme festgehalten, ``derived_from`` nennt, woraus
 - ``unrecorded``  keine Begleitdatei mit Prüfsumme – ehrlich als «nicht erfasst» ausgewiesen
+
+Abfrage-Zwischenspeicher (Wikidata, GLEIF-API) erhalten ihre Begleitdatei beim Abruf
+(``write_query_cache``, D-063) und werden danach wie Rohdateien geprüft.
 
 Für das Update-System (D-061) gilt derselbe Weg: Das gespeicherte Manifest eines Datenstands
 muss die Prüfsumme aus ``dataset_versions.content_hash`` tragen, jede darin genannte
@@ -29,6 +33,17 @@ from pathlib import Path
 from typing import Any
 
 SIDECAR_NAMES = ("source.metadata.json",)
+SIDECAR_SUFFIX = ".metadata.json"
+RECORDED_AT_FETCH = "at_fetch"
+RECORDED_LATER = "after_fetch"
+
+# Abfrage-Zwischenspeicher des Pilots (D-063): Quelle, Lizenz, Bedingungen für die Begleitdatei.
+QUERY_SOURCES: dict[str, tuple[str, str]] = {
+    "wikidata": ("CC0 1.0 (strukturierte Daten)",
+                 "https://www.wikidata.org/wiki/Wikidata:Licensing"),
+    "gleif_api": ("CC0 1.0 (laut LEI Data Terms of Use)",
+                  "https://www.gleif.org/en/meta/lei-data-terms-of-use"),
+}
 _LICENCE_KEYS = ("license", "licence", "license_name")
 _TERMS_KEYS = ("terms_url", "licence_url", "license_url")
 _DATE_KEYS = ("retrieved_at_utc", "retrieved_on", "retrieved_at", "downloaded_at",
@@ -45,7 +60,7 @@ class FileProvenance:
     path: str  # relativ zum Datenordner, mit «/»
     bytes: int
     sha256: str
-    status: str  # verified | derived | unrecorded
+    status: str  # verified | recorded_later | derived | generated | unrecorded
     recorded_in: str | None  # Begleitdatei, relativ zum Datenordner
     derived_from: str | None  # Archiv, aus dem die Datei entpackt wurde
     licence: str | None
@@ -92,7 +107,7 @@ def _relative(path: Path, data_dir: Path) -> str:
 
 def _sidecar(path: Path) -> tuple[Path, dict[str, Any], str | None] | None:
     """Begleitdatei und die dort für diese Datei festgehaltene Prüfsumme (falls vorhanden)."""
-    own = path.with_name(path.name + ".metadata.json")
+    own = path.with_name(path.name + SIDECAR_SUFFIX)
     if own.is_file():
         meta = json.loads(own.read_bytes())
         return own, meta, meta.get("sha256")
@@ -142,9 +157,12 @@ def describe_file(path: Path, data_dir: Path, source_key: str | None = None) -> 
             raise ProvenanceError(
                 f"{path}: SHA-256 {digest} weicht von der Begleitdatei {sidecar.name} ab "
                 f"({recorded}). Rohdaten verändert oder ersetzt – Verarbeitung abgebrochen.")
+        status = "unrecorded"
+        if recorded:
+            status = "recorded_later" if meta.get("recorded") == RECORDED_LATER else "verified"
         return FileProvenance(
             source_key=source_key or meta.get("source_key"), path=_relative(path, data_dir),
-            bytes=size, sha256=digest, status="verified" if recorded else "unrecorded",
+            bytes=size, sha256=digest, status=status,
             recorded_in=_relative(sidecar, data_dir), derived_from=None,
             licence=_first(meta, _LICENCE_KEYS), terms_url=_first(meta, _TERMS_KEYS),
             retrieved=_first(meta, _DATE_KEYS))
@@ -234,3 +252,49 @@ def verify_recorded(path: Path, data_dir: Path, source_key: str, expected_sha256
         sha256=digest, status="verified", recorded_in=_relative(Path(recorded_in), data_dir),
         derived_from=None, licence=_first(meta, _LICENCE_KEYS),
         terms_url=_first(meta, _TERMS_KEYS), retrieved=_first(meta, _DATE_KEYS))
+
+
+def _write_atomic(path: Path, content: bytes) -> None:
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_bytes(content)
+    tmp.replace(path)
+
+
+def write_query_sidecar(path: Path, source_key: str, licence: str, terms_url: str,
+                        retrieved: str | None, query: str, recorded: str = RECORDED_AT_FETCH,
+                        recorded_on: str | None = None) -> Path:
+    """Begleitdatei zu einem Abfrage-Zwischenspeicher: Prüfsumme der Datei, wie sie jetzt liegt.
+
+    ``recorded`` sagt, wann die Prüfsumme festgehalten wurde: beim Abruf (``at_fetch``) oder
+    nachträglich (``after_fetch``, dann mit ``recorded_on``). Nachträglich belegt nur, dass die
+    Datei seither unverändert ist, nicht, dass sie dem Abruf entspricht.
+    """
+    if recorded not in (RECORDED_AT_FETCH, RECORDED_LATER):
+        raise ValueError(f"recorded: {recorded}")
+    if recorded == RECORDED_LATER and not recorded_on:
+        raise ValueError("Nachträglich festgehaltene Prüfsumme braucht recorded_on.")
+    path = Path(path)
+    content = path.read_bytes()
+    meta: dict[str, Any] = {
+        "source_key": source_key, "sha256": hashlib.sha256(content).hexdigest(),
+        "size_bytes": len(content), "license": licence, "terms_url": terms_url,
+        "retrieved_at_utc": retrieved, "query": query, "recorded": recorded}
+    if recorded_on:
+        meta["recorded_on"] = recorded_on
+    sidecar = path.with_name(path.name + SIDECAR_SUFFIX)
+    _write_atomic(sidecar, json.dumps(meta, ensure_ascii=False, indent=1).encode("utf-8"))
+    return sidecar
+
+
+def write_query_cache(path: Path, data: Any, source_key: str, licence: str, terms_url: str,
+                      retrieved: str | None, query: str, indent: int | None = 1) -> None:
+    """Gespeicherte Abfrage schreiben und ihre Prüfsumme gleich danach festhalten (D-063)."""
+    path = Path(path)
+    _write_atomic(path, json.dumps(data, ensure_ascii=False, indent=indent).encode("utf-8"))
+    write_query_sidecar(path, source_key, licence, terms_url, retrieved, query)
+
+
+def has_sidecar(path: Path) -> bool:
+    """Trägt die Datei eine eigene Begleitdatei (``<datei>.metadata.json``)?"""
+    path = Path(path)
+    return path.with_name(path.name + SIDECAR_SUFFIX).is_file()

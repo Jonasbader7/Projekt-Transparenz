@@ -1,31 +1,32 @@
 # STATUS
 
-Stand: **20.11.2026**. Diese Datei beschreibt nur den aktuellen Stand. Der Verlauf steht in
+Stand: **22.11.2026**. Diese Datei beschreibt nur den aktuellen Stand. Der Verlauf steht in
 `docs/LOG.md`, die Begründungen in `docs/DECISIONS.md`, der Plan in `docs/ROADMAP.md`.
 
 ## Phase
 
-**Phase 2 (Wertpapierstamm ISIN → LEI) im Pilot umgesetzt:** Stamm gebaut (D-056),
+**Phase 2 (Wertpapierstamm ISIN → LEI) abgeschlossen (22.11.2026).** Nächste Phase: 3
+(Fondsuniversum). Umgesetzt: Stamm gebaut (D-056),
 Pilotverfahren gemessen (D-057), Freigabe der Namenssuche je Region an der N-PORT-Referenz
 (D-058), N-PORT-Konsens als Kennungsweg vor Wikidata (D-059), fehlende GLEIF-Namen offline
 aus der Liste Level 1 (D-060), Herkunftsprüfung jedes aktiven Datenstands im
 Update-System (D-061). Phasen 0 und 1 abgeschlossen. Ziel laut Auftrag: alle börsenkotierten
 Aktien und Fonds weltweit, automatisch zugeordnet, firmentauglich (D-049). Identische
-N-PORT-Doppelmeldungen zusammengeführt (D-062); offen in Phase 2: Herkunft der
-Abfrage-Zwischenspeicher im Pilot.
+N-PORT-Doppelmeldungen zusammengeführt (D-062); gespeicherte Abfragen des Pilots mit
+Begleitdatei und Prüfung vor jedem Lesen (D-063).
 
 | Baustein | Stand |
 |---|---|
-| Git | `main` auf GitHub, gepusht am 20.11.2026 (bis D-061 und Website-Stand) |
+| Git | `main` auf GitHub gepusht bis D-061 und Website-Stand (20.11.2026); D-062 und D-063 nur lokal committet |
 | Datenordner | `C:\TransparenzDaten` ausserhalb OneDrive (`TRANSPARENZ_DATA_DIR`, D-050) |
 | Pilot-Code | in Paketmodule zerlegt (D-051); Fondskette in Phase 1 und 2 nicht verändert |
-| Herkunft | jede Eingabedatei wird bei jedem Lauf gegen ihre Begleitdatei geprüft (D-052); gilt auch für N-PORT und seit D-061 für Schweizer Export, SEC-Katalog und Wikidata weltweit (Manifest gegen `dataset_versions`, Originaldateien gegen Manifest und Begleitdatei; Liste im Qualitätsbericht). Echte Daten: 171 von 171 Dateien bestätigt |
+| Herkunft | jede Eingabedatei wird bei jedem Lauf gegen ihre Begleitdatei geprüft (D-052); gilt auch für N-PORT und seit D-061 für Schweizer Export, SEC-Katalog und Wikidata weltweit (Manifest gegen `dataset_versions`, Originaldateien gegen Manifest und Begleitdatei; Liste im Qualitätsbericht). Echte Daten: 171 von 171 Dateien bestätigt. Seit D-063 auch die gespeicherten Abfragen des Pilots (Wikidata, GLEIF): neue mit Prüfsumme beim Abruf, die 19 älteren nachträglich festgehalten (22.11.2026) |
 | SEC N-PORT | `2026q3_nport.zip` geladen und geprüft; `nport-update` liest direkt aus dem ZIP in `processed/nport.sqlite`, jeder Lauf in `update_runs` (D-054) |
 | **Wertpapierstamm** | `security-master-build` → `processed/security_master.sqlite` (87 MB, rund 2.5 Minuten), Regelversion 2026-11-16.1 (D-056) |
 | Kriterienmodell | Schema 2, Profil «streng» 1.1, 12 aktive Kriterien, 7 Beziehungstypen (D-045–D-048) |
 | Zuordnung | im Pilot mit `--security-master`: menschlicher Entscheid → **N-PORT-Konsens (D-059)** → Wikidata → Registernummer → GLEIF-Namenssuche (freigegeben in Europa und Asien-Pazifik, D-058, nie gegen den Konsens); ohne Stamm wie bisher. Fehlende GLEIF-Namen der N-PORT-LEI und der Töchter aus der lokalen Liste Level 1 (D-060) |
 | Website (`site/`) | fiktive Demo; neu Seite «Projektstand» (`docs/projektstand.md`, Messwerte ohne Namen) und Methodik «Zuordnung» und «Herkunft» (20.11.2026) |
-| Tests | **401 bestanden** (2 neu für identische Doppelmeldungen), Ruff sauber |
+| Tests | **404 bestanden** (3 neu für die Begleitdateien der Abfragen), Ruff sauber |
 
 ## Wertpapierstamm ISIN → LEI (Phase 2, Messwerte ohne Namen)
 
@@ -68,7 +69,7 @@ Quelle: Qualitätsbericht `C:\TransparenzDaten\processed\nport\quality_report.js
 | Gewichtssumme je Meldung | Median 100.00 %; 81.64 % der Meldungen zwischen 95 und 105 % (Derivate, Leerverkäufe, Verbindlichkeiten) |
 | LEI bei GLEIF (Liste Level 1 vom 15.11.2026) | von 28'586 Emittenten-LEI: **99.97 % vorhanden** (10 fehlen), Rechtsträger **aktiv 98.66 %** (inaktiv 316, Duplikat/annulliert 57), Datensatz gepflegt (ISSUED) 72.41 %, überfällig (LAPSED) 26.24 %; gewichtet nach Positionen aktiv 99.58 %, aktiv und gepflegt 80.69 % |
 | Serien-LEI der Fonds | 13'821 gemeldet, 100 % bei GLEIF, aktiv 99.35 %, gepflegt 95.43 % |
-| Laufzeit / Speicher | Import rund 19–22 Minuten, GLEIF-Abgleich rund 4 Minuten (danach zwischengespeichert); Datenbank 7.3 GB (davon rund 4.8 GB zwei ersetzte Stände) |
+| Laufzeit / Speicher | Import rund 19–22 Minuten, GLEIF-Abgleich rund 4 Minuten (danach zwischengespeichert); Datenbank 2.3 GB (nur aktiver Stand; die zwei ersetzten Stände am 22.11.2026 gelöscht, jeder neue `nport-update --force` hinterlässt wieder einen) |
 
 ## Für die nächste Session
 
@@ -89,7 +90,7 @@ Quelle: Qualitätsbericht `C:\TransparenzDaten\processed\nport\quality_report.js
    Beratergruppen (CIK und N-CEN-Berater mit GLEIF-Konzern), nicht bloss verschiedene CIK.
    GLEIF-Status je LEI: `ingestion/gleif_level1.py`
    (`load_lei_records`), Liste unter `raw/external/gleif_lei2_golden_copy/2026-11-15/`.
-   Abfragen auf die Datenbank nur lesend (`?mode=ro`), sie ist 4.8 GB gross.
+   Abfragen auf die Datenbank nur lesend (`?mode=ro`), sie ist 2.3 GB gross.
 7. Wertpapierstamm: `services/security_master.py` (Regel je ISIN `classify`, rein
    funktional), `processed/security_master.sqlite` (Tabellen `securities`, `claims`,
    `build_info`). Regeländerung = `RULE_VERSION` erhöhen, neu bauen. Gegenprüfung:
@@ -98,8 +99,8 @@ Quelle: Qualitätsbericht `C:\TransparenzDaten\processed\nport\quality_report.js
 8. Pilot mit N-PORT-Referenz: `pilot_fund_chain.py … --security-master
    C:\TransparenzDaten\processed\security_master.sqlite`; Vergleichslauf
    `pilot_regression.py run <name> --security-master --passes 2`. Letzte Läufe:
-   `p4_vorher` (Commit 893a9e2, gleich `p3_nachher`) und `p4_nachher2` (Namen aus der Liste
-   Level 1, aktueller Stand). Auswertung der Einzelfälle:
+   `p5_vorher` (Commit 7a3add4) und `p5_nachher` (Begleitdateien der Abfragen, D-063,
+   aktueller Stand; Ergebnisse gleich, nur 19 Begleitdateien mehr). Auswertung der Einzelfälle:
    `C:\TransparenzDaten\notizen\d060_vergleich_einzelfaelle.md` (lokal, mit Namen).
    Namensspeicher: `processed\security_master\gleif_level1_names.json` (rund 6 MB, wird bei
    neuer Liste oder grösserer LEI-Menge selbst neu gelesen).
@@ -125,9 +126,9 @@ versionierte Dateien). Öffentlich nur die Methode und die Messwerte der Zuordnu
 cd "C:\Users\Bader\OneDrive\Desktop\Projekt Transparenz"
 .venv\Scripts\python -m pytest -q
 # Vergleichslauf: sechs Pilotfonds offline rechnen und mit einem früheren Lauf vergleichen
-# (aktueller Stand: p4_nachher2; rund 35 Minuten mit zwei Durchgängen, im Hintergrund)
+# (aktueller Stand: p5_nachher; rund 35 Minuten mit zwei Durchgängen, im Hintergrund)
 .venv\Scripts\python scripts\pilot_regression.py run neu --security-master --passes 2
-.venv\Scripts\python scripts\pilot_regression.py compare p4_nachher2 neu --json-only --ignore-key provenance
+.venv\Scripts\python scripts\pilot_regression.py compare p5_nachher neu --json-only --ignore-key provenance
 # SEC N-PORT: lokale Archive einlesen, Qualitätsbericht; neues Quartal nur nach Zustimmung
 .venv\Scripts\python -m transparenz nport-update --force
 .venv\Scripts\python -m transparenz nport-download 2026q4            # nennt nur Name und Grösse
@@ -140,7 +141,7 @@ cd "C:\Users\Bader\OneDrive\Desktop\Projekt Transparenz"
 .venv\Scripts\python scripts\pilot_fund_chain.py --zip data\raw\external\fi_se_fondinnehav\2026Q2\Fondinnehav_2026Q2.zip --fund "<exakter Fondsname>" --ets-dir data\raw\external\eu_ets_union_registry\2026-11-11 --gleif-rr data\raw\external\gleif_rr_golden_copy\2026-11-11\gleif-goldencopy-rr.csv.zip --gem-dir data\raw\external\gem\2026-11-11\extracted
 ```
 
-Aktuelle Berichte: `C:\TransparenzDaten\processed\pilot_regression\p4_nachher2\*.html`
+Aktuelle Berichte: `C:\TransparenzDaten\processed\pilot_regression\p5_nachher\*.html`
 (mit Wertpapierstamm als Kennungsweg und Namen aus der Liste Level 1). Vergleich mit älteren Läufen (`herkunft`) zeigt zusätzlich eine neuere
 Schweizer Exportgeneration (täglicher Task), deshalb Ausgangsstand immer frisch rechnen.
 Ältere Berichte mit Herkunftsabschnitt: `C:\TransparenzDaten\processed\pilot_regression\herkunft\*.html`
@@ -149,21 +150,20 @@ Schweizer Exportgeneration (täglicher Task), deshalb Ausgangsstand immer frisch
 
 ## Nächste drei Schritte
 
-1. **Abfrage-Zwischenspeicher des Pilots** (Wikidata, GLEIF) mit Begleitdatei schreiben, damit
-   auch sie gegen eine beim Abruf festgehaltene Prüfsumme geprüft werden (heute nur
-   «erzeugt», siehe Grenzen).
+1. **Phase 3 planen und beginnen (Fondsuniversum):** die Kette «Position → Unternehmen →
+   Beleg» für alle US-Fonds aus N-PORT rechnen (Daten liegen lokal, kein Download), mit
+   Abdeckungsbericht je Fonds. Gesellschaft ≠ Serie ≠ Anteilsklasse ≠ Listing. Zuerst messen,
+   was die Kette dafür an Laufzeit und Speicher braucht.
 2. **Namensvergleich Position ↔ GLEIF** für nicht-lateinische Rechtsnamen messen (42
    Abweichungen im Bericht, meist chinesische, japanische oder koreanische Rechtsnamen):
    prüfen, ob die transliterierten GLEIF-Namen sie erklären. Nur Anzeige, entscheidet nichts.
-3. **Zweites N-PORT-Quartal** (2026q2, nur nach Zustimmung zum Download, rund 440 MB): mehr
-   Fonds und Meldungen je ISIN, damit mehr Papiere zwei unabhängige Gesellschaften erreichen.
+3. **Zweites N-PORT-Quartal** (2026q2, rund 440 MB, nur nach Zustimmung) erst, wenn gemessen
+   ist, wie viele ISIN dadurch eine zweite unabhängige Gesellschaft erhielten: Dieselben
+   Gesellschaften ein Quartal früher zählen nicht als unabhängig.
 
 ## Offene Fragen (nur Grundsätzliches)
 
-1. Die zwei ersetzten N-PORT-Stände (zusammen rund 4.8 GB, aus dem Archiv reproduzierbar)
-   aus `nport.sqlite` löschen? Auf C: sind noch rund 20 GB frei.
-2. Ordner `analytics-dashboard-update/` (nicht Teil dieses Projekts): verschieben oder löschen?
-3. Später, vor jeder Veröffentlichung: schriftliche Lizenzbestätigungen (SEC, FI,
+1. Später, vor jeder Veröffentlichung: schriftliche Lizenzbestätigungen (SEC, FI,
    EU-Kommission) und einmalige Rechtsprüfung (Kosten).
 
 Die Bewertungsregeln (Schwellen, Notstrom, Korruptionsdauer usw.) setzen wir mit begründetem
@@ -190,8 +190,9 @@ Standard selbst und kennzeichnen sie als unsere Bewertungsentscheidung (D-049).
   9 Meldungen mit verschiedenem Inhalt bleiben unentschieden.
 - Pilot ist nicht Teil des Update-Systems; FI, EU-ETS und GEM ohne Lizenzsperre. FI und
   EU-ETS tragen keine benannte Lizenz (Bericht: «keine benannte Lizenz»).
-- Abfrage-Zwischenspeicher (Wikidata, GLEIF) haben keine Begleitdatei; ihr Stand und ihre
-  Prüfsumme stehen im Bericht, ihre Herkunft ist die jeweilige Abfrage.
+- Die 19 älteren Abfrage-Zwischenspeicher (Wikidata, GLEIF) haben ihre Prüfsumme erst am
+  22.11.2026 erhalten (Bericht: «nachträglich festgehalten»); belegt ist nur, dass sie seither
+  unverändert sind. Erst ein neuer Abruf macht sie «bestätigt» (D-063).
 - Beziehungstypen teils an Firmennamen erkannt; GEM nennt Besitzstand zum Ausgabedatum, nicht
   zum Fondsstichtag. Finanzierung, Betrieb, Lieferverträge: keine Quelle mit Kennung.
 - Lizenzprüfung = Lektüre der Originalseiten, keine Rechtsberatung.
@@ -203,11 +204,11 @@ Standard selbst und kennzeichnen sie als unsere Bewertungsentscheidung (D-049).
 | Schweizer Rechtseinheiten (GLEIF CH, Zefix) | 801'732 |
 | Wikidata weltweit | 15'624 Firmen-/Ticker-Kandidaten |
 | SEC-Marktkatalog | 44'085 Einträge (USA) |
-| SEC N-PORT 2026q3 | 14'066 Meldungen, 5'627'083 Positionen (Archiv 441 MB, Datenbank 7.3 GB mit zwei ersetzten Ständen) |
+| SEC N-PORT 2026q3 | 14'066 Meldungen, 5'627'083 Positionen (Archiv 441 MB, Datenbank 2.3 GB) |
 | Wertpapierstamm | 398'262 ISIN, davon 116'216 bestätigt (Datei 87 MB) |
 | GLEIF-Liste Level 1 | 3'494'789 LEI-Datensätze, Stand 15.11.2026 (Archiv 486 MB, CC0) |
 | SwissPRTR | 247 Standorte; 22'860 Emissionszeilen |
-| Speicher | `C:\TransparenzDaten` rund 3.9 GB; Festplatte 34 GB frei |
+| Speicher | `C:\TransparenzDaten` rund 11 GB (gemessen 22.11.2026, davon N-PORT-Datenbank 2.3 GB); Festplatte 28 GB frei |
 | Tägliches Update | Windows-Task `ProjektTransparenz-DailyDataUpdate` (findet den Datenordner über `.env`) |
 
 Details: `docs/DATA_SOURCES.md`, `docs/GLOBAL_MARKET_CATALOG.md`, `docs/ROADMAP.md`.

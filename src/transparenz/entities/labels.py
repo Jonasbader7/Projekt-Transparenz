@@ -241,6 +241,7 @@ OPEN_REASONS = {
 
 PROVENANCE_STATUS_LABELS = {
     "verified": "Prüfsumme bestätigt",
+    "recorded_later": "Prüfsumme nachträglich festgehalten, seither unverändert",
     "derived": "aus geprüftem Archiv entpackt, bestätigt",
     "generated": "von uns erzeugt, Prüfsumme festgehalten",
     "unrecorded": "nicht erfasst",

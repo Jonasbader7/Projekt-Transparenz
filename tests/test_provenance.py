@@ -145,3 +145,46 @@ def test_changed_data_version_stops_processing(tmp_path: Path, change: str) -> N
     with pytest.raises(ProvenanceError):
         verified_manifest(manifest, tmp_path, "fiktiv", expected, "x",
                           tmp_path / "raw/external/fiktiv")
+
+
+# Abfrage-Zwischenspeicher (D-063): Begleitdatei beim Abruf, Prüfung bei jedem Lesen.
+
+def test_query_cache_recorded_at_fetch_and_verified(tmp_path: Path) -> None:
+    from transparenz.services.provenance import has_sidecar, write_query_cache
+
+    path = tmp_path / "processed/pilot/fiktiv_wikidata_isin.json"
+    path.parent.mkdir(parents=True)
+    data = {"fetched_at": "2099-01-02T03:04:05+00:00", "rows": [{"isin": "ZZ0000000001"}]}
+    write_query_cache(path, data, "wikidata", "CC0 1.0", "https://example.org/lizenz",
+                      data["fetched_at"], "fiktive Abfrage")
+    assert has_sidecar(path)
+    meta = json.loads(path.with_name(path.name + ".metadata.json").read_text("utf-8"))
+    assert meta["recorded"] == "at_fetch" and meta["size_bytes"] == path.stat().st_size
+    record = describe_file(path, tmp_path)
+    assert record.status == "verified" and record.licence == "CC0 1.0"
+    assert record.retrieved == "2099-01-02T03:04:05+00:00"
+    assert json.loads(path.read_text("utf-8")) == data
+
+
+def test_query_cache_changed_after_fetch_stops_processing(tmp_path: Path) -> None:
+    from transparenz.services.provenance import write_query_cache
+
+    path = tmp_path / "gleif_search_cache.json"
+    write_query_cache(path, {"entity.names:fiktiv": {"records": []}}, "gleif_api", "CC0 1.0",
+                      "https://example.org/lizenz", None, "fiktive Suche", indent=None)
+    path.write_text(json.dumps({"entity.names:fiktiv": {"records": [{"lei": "FIKT00"}]}}))
+    with pytest.raises(ProvenanceError, match="weicht"):
+        describe_file(path, tmp_path)
+
+
+def test_sidecar_recorded_later_is_labelled_as_such(tmp_path: Path) -> None:
+    from transparenz.services.provenance import write_query_sidecar
+
+    path = tmp_path / "fiktiv_gleif.json"
+    path.write_bytes(b'{"fetched_at": "2099-01-01", "names": {}}')
+    with pytest.raises(ValueError):
+        write_query_sidecar(path, "gleif_api", "CC0 1.0", "https://example.org/lizenz",
+                            "2099-01-01", "fiktiv", recorded="after_fetch")
+    write_query_sidecar(path, "gleif_api", "CC0 1.0", "https://example.org/lizenz",
+                        "2099-01-01", "fiktiv", recorded="after_fetch", recorded_on="2099-02-01")
+    assert describe_file(path, tmp_path).status == "recorded_later"

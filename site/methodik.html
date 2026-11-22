@@ -780,7 +780,12 @@ werden Rohdaten nie still verändert oder ersetzt.</p>
 </ul>
 <h2>Was ausgewiesen wird</h2>
 <p>Berichte und Qualitätsberichte führen jede Eingabe mit Pfad, Grösse, Prüfsumme, Status
-(geprüft, aus geprüftem Archiv, von uns erzeugt, nicht erfasst), Lizenzangabe und Abrufdatum.</p>
+(geprüft, aus geprüftem Archiv, nachträglich festgehalten, von uns erzeugt, nicht erfasst),
+Lizenzangabe und Abrufdatum.</p>
+<p>Gespeicherte Abfragen (zum Beispiel bei Wikidata oder der GLEIF-Schnittstelle) erhalten ihre
+Begleitdatei mit Prüfsumme gleich beim Abruf und werden danach wie Rohdateien geprüft. Bei
+älteren Abfragen wurde die Prüfsumme erst nachträglich festgehalten; sie heissen deshalb
+«nachträglich festgehalten» und nicht «geprüft».</p>
 <h2>Lizenzen</h2>
 <p>Verwendet wird nur, was an der Originalseite eine benannte Lizenz oder eine ausdrückliche
 Gemeinfreiheit trägt. «Öffentlich abrufbar» genügt nicht. Im Update-System werden Quellen
@@ -793,7 +798,7 @@ veröffentlicht. Details stehen auf der Seite «Datenquellen &amp; Aktualität»
 <footer>
   <div class="wrap">
     Forschungsprototyp · nur Information, keine Anlageempfehlung · nicht rechtlich geprüft<br>
-    Statischer Schnappschuss, erzeugt am 20.11.2026 22:06 UTC. Aktualisieren:
+    Statischer Schnappschuss, erzeugt am 22.11.2026 22:21 UTC. Aktualisieren:
     <code>python -m transparenz update</code>, danach <code>python -m transparenz build-site</code>.<br>
     Cookielose, zusammengefasste Besuchszählung: <a href="https://jonasbader7.github.io/Portfoliopage/analytics/datenschutz.html">Datenschutz &amp; Analytics</a>
   </div>

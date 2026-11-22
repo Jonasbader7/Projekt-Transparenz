@@ -2,6 +2,32 @@
 
 Neueste Einträge oben.
 
+## 22.11.2026 – Claude (Opus 5.5): Phase 2 abgeschlossen (D-063), N-PORT aufgeräumt, Analytics
+
+- Auftrag Jonas: «analytics dashboard zeugs, mach einen eigenen ordner … dass er richtig
+  funktioniert mit all meinen live github seiten … und alte NPort Stände löschen. Phase 2
+  abschliessen».
+- **Analytics (nicht Teil dieses Projekts):** Live-Seiten laut GitHub: Portfolio, GreenRoute,
+  Projekt Transparenz; alle laden den Zähler (Transparenz auf allen 5 Seiten), Worker
+  antwortet, Zahlen kommen für alle drei Websites an. Nichts geändert, nichts bereitgestellt.
+  Der Ordner `analytics-dashboard-update/` war eine alte Kopie (identisch mit einem früheren
+  Commit im Repository Portfoliopage) und liegt jetzt unter `Desktop\Analytics\Archiv\`;
+  dort neu `LIESMICH.md` (Übersicht, neue Seite dazunehmen) und `Statistik-anzeigen.ps1`.
+  Der Code bleibt im Repository Portfoliopage, weil die Datenschutzseite von dort kommt.
+- **N-PORT:** ersetzte Datenstände 1 und 2 aus `nport.sqlite` gelöscht (25.3 Mio. Zeilen),
+  danach `VACUUM`: 7.3 → 2.3 GB. Aktiver Stand 3 zeilengleich, `quick_check` ok. Einträge in
+  `dataset_versions` und `nport_load_stats` bleiben als Verlauf.
+- **D-063:** gespeicherte Abfragen des Pilots erhalten beim Abruf eine Begleitdatei und
+  werden vor jedem Lesen geprüft; die 19 älteren als «nachträglich festgehalten»
+  (`scripts/record_query_caches.py`, im eingefrorenen Eingang und in `pilot_fund_chain`).
+- **Vergleichslauf:** `p5_vorher` aus Git-Arbeitsordner (Commit 7a3add4; gegenüber
+  `p4_nachher2` nur neuere Schweizer Exportgeneration), `p5_nachher` mit neuem Code:
+  Ergebnisse gleich, einzige Abweichung die 19 neuen Begleitdateien.
+- **Geprüft:** pytest 404 bestanden (3 neu, fiktiv), Ruff sauber. Website neu erzeugt
+  (Projektstand, Methodik Herkunft). Kein Push.
+- Skills: keine verwendet. Werkzeuge: Shell (Git Bash, PowerShell), Dateiwerkzeuge, `gh`
+  (nur lesend), `curl` auf die eigenen Live-Seiten, Hintergrundläufe. Keine Downloads.
+
 ## 20.11.2026 – Claude (Opus 5.5): Identische N-PORT-Doppelmeldungen (D-062)
 
 - Auftrag Jonas: «Ja, nur identische» (Gleichstände nur bei vollständig identischem Inhalt

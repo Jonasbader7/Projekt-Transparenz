@@ -18,7 +18,13 @@ werden Rohdaten nie still verändert oder ersetzt.
 ## Was ausgewiesen wird
 
 Berichte und Qualitätsberichte führen jede Eingabe mit Pfad, Grösse, Prüfsumme, Status
-(geprüft, aus geprüftem Archiv, von uns erzeugt, nicht erfasst), Lizenzangabe und Abrufdatum.
+(geprüft, aus geprüftem Archiv, nachträglich festgehalten, von uns erzeugt, nicht erfasst),
+Lizenzangabe und Abrufdatum.
+
+Gespeicherte Abfragen (zum Beispiel bei Wikidata oder der GLEIF-Schnittstelle) erhalten ihre
+Begleitdatei mit Prüfsumme gleich beim Abruf und werden danach wie Rohdateien geprüft. Bei
+älteren Abfragen wurde die Prüfsumme erst nachträglich festgehalten; sie heissen deshalb
+«nachträglich festgehalten» und nicht «geprüft».
 
 ## Lizenzen
 

@@ -52,7 +52,7 @@ GLEIF-Liste Level 1 geprüft (D-055). Messwerte in STATUS.md.
   bei GLEIF. Prüfen, welche Monatsmeldungen öffentlich sind und welcher Stichtag gilt.
 - N-PORT direkt aus dem ZIP lesen (Speicher).
 
-### Phase 2 – Wertpapierstamm und Messung ohne Handarbeit
+### Phase 2 – Wertpapierstamm und Messung ohne Handarbeit (abgeschlossen 22.11.2026)
 
 Stand 16.11.2026: Wertpapierstamm gebaut (D-056), Pilotverfahren gemessen (D-057), Freigabe
 der Namenssuche je Region auf die N-PORT-Referenz umgestellt (D-058): Europa und
@@ -61,6 +61,8 @@ Wikidata (D-059): bestätigte Abdeckung je Fonds 90–98 %. Stand 18.11.2026: fe
 GLEIF-Namen offline aus der Liste Level 1 (D-060); jeder Beleg aus dem EU-Emissionshandel
 ist jetzt gegen die Kontoinhaber namensgeprüft. Stand 20.11.2026: jeder aktive Datenstand
 des Update-Systems wird vor der Nutzung gegen seine Prüfsummen geprüft (D-061).
+Stand 22.11.2026: auch die gespeicherten Abfragen des Pilots (Wikidata, GLEIF) tragen eine
+Begleitdatei mit Prüfsumme und werden vor jedem Lesen geprüft (D-063). Phase 2 abgeschlossen.
 
 - Konsens: ISIN → LEI gilt als «bestätigt durch Fondsmeldungen», wenn mindestens zwei
   unabhängige Fondsgesellschaften denselben LEI melden und keine widerspricht.

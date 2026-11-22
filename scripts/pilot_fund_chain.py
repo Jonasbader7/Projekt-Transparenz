@@ -33,6 +33,7 @@ import logging
 import sys
 import time
 from collections import defaultdict
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -77,7 +78,13 @@ from transparenz.services.mapping_reference import (  # noqa: E402
     evaluate_methods,
     reference_cases,
 )
-from transparenz.services.provenance import describe_file, describe_generated  # noqa: E402
+from transparenz.services.provenance import (  # noqa: E402
+    QUERY_SOURCES,
+    describe_file,
+    describe_generated,
+    has_sidecar,
+    write_query_cache,
+)
 from transparenz.services.review_decisions import index_decisions, load_decisions  # noqa: E402
 from transparenz.services.security_master import (  # noqa: E402
     confirmed_details,
@@ -149,6 +156,26 @@ def main(argv: list[str] | None = None) -> int:
         if path.exists():
             provenance.append(describe_generated(path, DATA, source_key, origin).as_dict())
 
+    def record_query(path: Path, source_key: str, origin: str) -> None:
+        """Abfrage-Zwischenspeicher: mit Begleitdatei geprüft, ältere ohne als «erzeugt»."""
+        if path.exists() and has_sidecar(path):
+            provenance.append(describe_file(path, DATA, source_key).as_dict())
+        else:
+            record(path, source_key, origin)
+
+    def save_query(path: Path, data: Any, source_key: str, query: str,
+                   indent: int | None = 1) -> None:
+        licence, terms = QUERY_SOURCES[source_key]
+        stamp = data.get("fetched_at") if isinstance(data, dict) else None
+        retrieved = stamp or datetime.now(UTC).isoformat(timespec="seconds")
+        write_query_cache(path, data, source_key, licence, terms, retrieved, query, indent)
+
+    def load_query(path: Path, source_key: str) -> Any:
+        """Gespeicherte Abfrage lesen; mit Begleitdatei vorher gegen die Prüfsumme prüfen."""
+        if has_sidecar(path):
+            describe_file(path, DATA, source_key)  # bricht bei Abweichung ab (ProvenanceError)
+        return json.loads(path.read_text("utf-8"))
+
     verify(args.zip, "fi_se_fondinnehav")
     if args.ets_dir:
         verify(args.ets_dir / ETS_OPERATORS_FILE, "eu_ets_union_registry")
@@ -171,13 +198,14 @@ def main(argv: list[str] | None = None) -> int:
     stem = "".join(ch if ch.isalnum() else "_" for ch in fund.fund_name).strip("_")
     args.out.mkdir(parents=True, exist_ok=True)
 
-    def cached(path: Path, fetch: bool, fetcher: Any, label: str) -> dict[str, Any] | None:
+    def cached(path: Path, fetch: bool, fetcher: Any, label: str,
+               source_key: str) -> dict[str, Any] | None:
         if fetch:
             data = fetcher()
-            path.write_text(json.dumps(data, ensure_ascii=False, indent=1), "utf-8")
+            save_query(path, data, source_key, label)
             return data
         if path.exists():
-            data = json.loads(path.read_text("utf-8"))
+            data = load_query(path, source_key)
             log.info("%s: gespeicherte Abfrage vom %s verwendet.", label, data.get("fetched_at"))
             return data
         log.info("%s: nicht abgefragt.", label)
@@ -185,19 +213,20 @@ def main(argv: list[str] | None = None) -> int:
 
     wikidata = cached(args.out / f"{stem}_wikidata_isin.json", args.fetch_wikidata,
                       lambda: fetch_wikidata_isins([p.isin for p in fund.positions if p.isin],
-                                                   user_agent), "Wikidata (ISIN)")
+                                                   user_agent), "Wikidata (ISIN)", "wikidata")
     candidates = index_candidates(local + wikidata_candidates(wikidata))
     items = sorted({hit["wikidata_id"] for p in fund.positions
                     for hit in candidates.get(p.isin or "", [])})
     profiles = index_profiles(cached(
         args.out / f"{stem}_wikidata_profile.json", args.fetch_wikidata,
-        lambda: fetch_wikidata_profiles(items, user_agent), "Wikidata (Branche, Register)"))
+        lambda: fetch_wikidata_profiles(items, user_agent), "Wikidata (Branche, Register)",
+        "wikidata"))
     decision_list = load_decisions(args.decisions)
     decisions = index_decisions(decision_list)
     log.info("Entscheide: %d gespeichert (%s).", len(decision_list), args.decisions)
 
     cache_path = args.out / SEARCH_CACHE_FILE
-    cache: dict[str, Any] = (json.loads(cache_path.read_text("utf-8"))
+    cache: dict[str, Any] = (load_query(cache_path, "gleif_api")
                              if cache_path.exists() else {})
     plan = search_plan(fund, candidates, profiles)
     if args.fetch_gleif_search:
@@ -208,7 +237,8 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 fetch_gleif_search(missing, cache, user_agent, field=field_name)
             finally:
-                cache_path.write_text(json.dumps(cache, ensure_ascii=False), "utf-8")
+                save_query(cache_path, cache, "gleif_api",
+                           "GLEIF-Namens- und Registersuche, fondsübergreifend", indent=None)
     missing_searches = sum(1 for f, qs in plan.items() for q in qs if f"{f}:{q}" not in cache)
     if missing_searches:
         log.info("GLEIF-Suche: %d Suchtexte fehlen im Zwischenspeicher (--fetch-gleif-search).",
@@ -262,7 +292,8 @@ def main(argv: list[str] | None = None) -> int:
     linked_children = {link["child_lei"] for link in group_links or []}
     gleif = cached(args.out / f"{stem}_gleif.json", args.fetch_gleif, lambda: fetch_gleif(
         sorted(set(reporters) | position_leis | linked_children),
-        [] if group_links is not None else reporters, user_agent), "GLEIF (Rechtsnamen)")
+        [] if group_links is not None else reporters, user_agent), "GLEIF (Rechtsnamen)",
+        "gleif_api")
 
     # Fehlende Rechtsnamen aus der lokalen GLEIF-Liste Level 1 (D-060): für die N-PORT-LEI und
     # die Töchter in Konzernbeziehungen, damit die Namensprüfung gegen die Kontoinhaber im
@@ -373,11 +404,12 @@ def main(argv: list[str] | None = None) -> int:
     for path, key, data in (
             (args.out / f"{stem}_wikidata_isin.json", "wikidata", wikidata),
             (args.out / f"{stem}_gleif.json", "gleif_api", gleif)):
-        record(path, key, f"gespeicherte Abfrage vom {(data or {}).get('fetched_at') or '–'}")
-    record(args.out / f"{stem}_wikidata_profile.json", "wikidata",
-           "gespeicherte Abfrage (Branche, Registernummern)")
-    record(cache_path, "gleif_api", "Zwischenspeicher der GLEIF-Namens- und Registersuche, "
-                                    "fondsübergreifend")
+        record_query(path, key,
+                     f"gespeicherte Abfrage vom {(data or {}).get('fetched_at') or '–'}")
+    record_query(args.out / f"{stem}_wikidata_profile.json", "wikidata",
+                 "gespeicherte Abfrage (Branche, Registernummern)")
+    record_query(cache_path, "gleif_api", "Zwischenspeicher der GLEIF-Namens- und Registersuche, "
+                                          "fondsübergreifend")
     if args.security_master and reference_info is not None:
         record(args.security_master, "security_master",
                f"Wertpapierstamm aus N-PORT, Regelversion {reference_info['rule_version']}, "

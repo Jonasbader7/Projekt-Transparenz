@@ -1,6 +1,6 @@
 # Projektstand
 
-Stand: 20. November 2026. Nebenprojekt im Aufbau, kein fertiges Produkt.
+Stand: 22. November 2026. Nebenprojekt im Aufbau, kein fertiges Produkt.
 
 **Warum die Website nur fiktive Fonds zeigt:** Die Auswertung echter Fonds läuft bisher lokal.
 Sie wird erst veröffentlicht, wenn die Lizenzen aller beteiligten Quellen schriftlich geklärt
@@ -12,7 +12,7 @@ ohne einzelne Fonds oder Firmen zu nennen.
 
 | Baustein | Stand |
 |---|---|
-| Fundament | Datenordner, Update-System mit Versionierung, Prüfsumme jeder Rohdatei bei jeder Verwendung |
+| Fundament | Datenordner, Update-System mit Versionierung, Prüfsumme jeder Rohdatei und jeder gespeicherten Abfrage bei jeder Verwendung |
 | Fondspositionen USA | Quartalsarchiv der SEC mit den Positionsmeldungen US-registrierter Fonds (N-PORT), 3. Quartal 2026, eingelesen und geprüft |
 | Wertpapierstamm ISIN → LEI | aus übereinstimmenden Meldungen unabhängiger Fondsgesellschaften, Widersprüche bleiben offen |
 | Zuordnung im Pilot | sechs echte Fonds, lokal: Position → Unternehmen → Beleg |
@@ -31,15 +31,15 @@ ohne einzelne Fonds oder Firmen zu nennen.
 | Zugeordnetes Fondsgewicht im Pilot | 90–98 % je Fonds (vor den Fondsmeldungen: 44–81 %) |
 | Belege aus dem EU-Emissionshandel mit Namensprüfung | alle |
 | Herkunftsprüfung der aktiven Datenstände | 171 von 171 Dateien bestätigt |
-| Automatische Tests | 401 bestanden |
+| Automatische Tests | 404 bestanden |
 
 ## Nächste Schritte
 
-1. Auch gespeicherte Abfragen (Wikidata, GLEIF) mit Prüfsumme beim Abruf festhalten.
-2. Ein zweites Quartal der US-Fondsmeldungen einlesen, damit mehr Wertpapiere zwei
-   unabhängige Bestätigungen erreichen.
-3. Danach: weitere Länder und Fondsquellen, schriftliche Lizenzbestätigungen, erst dann
-   echte Ergebnisse auf der Website.
+1. Fondsuniversum: die Kette «Position → Unternehmen → Beleg» nicht nur für sechs
+   Pilotfonds, sondern für alle US-Fonds aus den SEC-Meldungen rechnen, mit einem
+   Abdeckungsbericht je Fonds.
+2. Danach: weitere Länder und Fondsquellen.
+3. Schriftliche Lizenzbestätigungen, erst dann echte Ergebnisse auf der Website.
 
 ## Grenzen
 

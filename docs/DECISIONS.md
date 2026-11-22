@@ -1,5 +1,27 @@
 # Entscheidungslog
 
+## 22.11.2026 – Phase 2 abgeschlossen: Herkunft der Abfrage-Zwischenspeicher (Claude, Auftrag Jonas)
+
+### D-063 Gespeicherte Abfragen des Pilots erhalten beim Abruf eine Begleitdatei
+- **Auftrag Jonas:** «Phase 2 abschliessen» (letzter offener Punkt laut STATUS).
+- **Entscheid:** Jede gespeicherte Abfrage des Pilots (Wikidata ISIN und Profile je Fonds,
+  GLEIF-Rechtsnamen je Fonds, fondsübergreifender GLEIF-Suchspeicher) wird beim Abruf mit
+  einer eigenen Begleitdatei `<datei>.metadata.json` geschrieben: SHA-256, Grösse, Quelle,
+  Lizenz (CC0 1.0), Bedingungen, Abrufzeit, Abfrage, `recorded = at_fetch`
+  (`provenance.write_query_cache`). Vor jedem Lesen wird die Datei gegen diese Prüfsumme
+  geprüft; weicht sie ab, bricht der Lauf ab (`ProvenanceError`), wie bei Rohdateien.
+- **Ältere Zwischenspeicher:** Sie hatten keine Begleitdatei. Ihre Prüfsumme wurde am
+  22.11.2026 nachträglich festgehalten (`scripts/record_query_caches.py`,
+  `recorded = after_fetch`, `recorded_on`). Im Bericht heissen sie «Prüfsumme nachträglich
+  festgehalten, seither unverändert», nicht «bestätigt»: Das belegt nur, dass die Datei ab
+  heute unverändert bleibt, nicht, dass sie dem damaligen Abruf entspricht. Erst ein neuer
+  Abruf macht daraus «bestätigt». Ohne Begleitdatei bleibt es wie bisher «von uns erzeugt».
+- **Warum nicht einfach neu abrufen:** Die GLEIF-Suche braucht mit der Ratenbegrenzung
+  Stunden und würde den eingefrorenen Eingang des Vergleichslaufs ändern. Ehrliche
+  Kennzeichnung geht vor schöner Zahl.
+- **Nicht betroffen:** Referenzfall- und Entscheidspeicher sind von uns erzeugt (keine
+  Abfrage) und bleiben «von uns erzeugt».
+
 ## 20.11.2026 – Phase 2: N-PORT-Doppelmeldungen (Claude, Auftrag Jonas)
 
 ### D-062 Gleichstehende N-PORT-Meldungen nur bei identischem Inhalt zusammenführen
