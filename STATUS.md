@@ -17,7 +17,7 @@ Begleitdatei und Prüfung vor jedem Lesen (D-063).
 
 | Baustein | Stand |
 |---|---|
-| Git | `main` auf GitHub gepusht bis D-061 und Website-Stand (20.11.2026); D-062 und D-063 nur lokal committet |
+| Git | `main` auf GitHub bis D-063 (22.11.2026); Anleitungen ohne persönlichen Pfad (17.12.2026) |
 | Datenordner | `C:\TransparenzDaten` ausserhalb OneDrive (`TRANSPARENZ_DATA_DIR`, D-050) |
 | Pilot-Code | in Paketmodule zerlegt (D-051); Fondskette in Phase 1 und 2 nicht verändert |
 | Herkunft | jede Eingabedatei wird bei jedem Lauf gegen ihre Begleitdatei geprüft (D-052); gilt auch für N-PORT und seit D-061 für Schweizer Export, SEC-Katalog und Wikidata weltweit (Manifest gegen `dataset_versions`, Originaldateien gegen Manifest und Begleitdatei; Liste im Qualitätsbericht). Echte Daten: 171 von 171 Dateien bestätigt. Seit D-063 auch die gespeicherten Abfragen des Pilots (Wikidata, GLEIF): neue mit Prüfsumme beim Abruf, die 19 älteren nachträglich festgehalten (22.11.2026) |
@@ -123,7 +123,7 @@ versionierte Dateien). Öffentlich nur die Methode und die Messwerte der Zuordnu
 ## Befehle
 
 ```powershell
-cd "C:\Users\Bader\OneDrive\Desktop\Projekt Transparenz"
+cd "…\Projekt Transparenz"
 .venv\Scripts\python -m pytest -q
 # Vergleichslauf: sechs Pilotfonds offline rechnen und mit einem früheren Lauf vergleichen
 # (aktueller Stand: p5_nachher; rund 35 Minuten mit zwei Durchgängen, im Hintergrund)

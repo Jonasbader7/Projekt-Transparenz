@@ -25,7 +25,7 @@ SEC-Tickerliste, ist durch diese Quelle allein aber noch nicht als ETF klassifiz
 ## Benutzung
 
 ```powershell
-cd "C:\Users\Bader\OneDrive\Desktop\Projekt Transparenz"
+cd "…\Projekt Transparenz"
 .venv\Scripts\python -m transparenz market-update
 .venv\Scripts\python -m transparenz market-search Apple
 .venv\Scripts\python -m transparenz market-search VTI
