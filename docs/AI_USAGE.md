@@ -1,6 +1,6 @@
 # KI-Nutzung, Skills und Werkzeuge
 
-Stand: 22.11.2026. Diese Übersicht macht die Entwicklung des Projekts nachvollziehbar.
+Stand: 17.12.2026. Diese Übersicht macht die Entwicklung des Projekts nachvollziehbar.
 Sie unterscheidet dokumentierte Beiträge, technische Abhängigkeiten und tatsächlich
 verwendete Skills. Installierte oder verfügbare Fähigkeiten gelten nicht automatisch als verwendet.
 
@@ -32,6 +32,7 @@ ein fachlicher Beleg für eine Fondsbewertung.
 | Claude Code, Session 16.11.2026 (Phase 2, Wertpapierstamm und Freigabe) | Keine Skills verwendet | Werkzeuge: Shell (Git Bash, PowerShell), Datei lesen/schreiben, Hintergrundläufe mit Überwachung, Git-Arbeitsordner für den Vergleichslauf; keine Downloads, keine Unteragenten |
 | Claude Code, Session 16.11.2026 (Phase 2, N-PORT als Kennungsweg) | Keine Skills verwendet | Werkzeuge: Shell (Git Bash, PowerShell), Datei lesen/schreiben, Hintergrundläufe mit Benachrichtigung, Git-Arbeitsordner für den Vorher-Lauf; keine Downloads, keine Unteragenten |
 | Claude Code, Session 22.11.2026 | Keine Skills verwendet | Werkzeuge: Shell (Git Bash, PowerShell), Datei lesen/schreiben, `gh` (nur lesend), Hintergrundläufe mit Benachrichtigung, Git-Arbeitsordner; keine Unteragenten |
+| Claude Code, Cloud-Session 17.12.2026 (Anleitungen ohne persönlichen Pfad) | Keine Skills verwendet | Werkzeuge: Shell (bash) in einer Cloud-Umgebung, Git, `gh api` für Pull Request und Merge; nur Dokumentation geändert |
 | Weitere Skills früherer Claude-/Codex-Sessions | Nicht dokumentiert | Aus dem Repository nicht zuverlässig rekonstruierbar; keine Behauptung, dass keine verwendet wurden |
 
 `CLAUDE.md` ist eine versionierte Projektanweisung, kein Nachweis für einen installierten

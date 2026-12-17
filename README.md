@@ -63,7 +63,7 @@ Linux/macOS: `bash scripts/setup.sh`, danach `.venv/bin/python -m streamlit run 
 Schweizer Rohdaten lokal aktualisieren (keine Veröffentlichung):
 
 ```powershell
-cd "C:\Users\Bader\OneDrive\Desktop\Projekt Transparenz"
+cd "…\Projekt Transparenz"
 .venv\Scripts\python -m transparenz swiss-update
 ```
 
@@ -76,7 +76,7 @@ Export wiederverwendet; aktuelle Laufmeldungen stehen in `data/processed/swiss/l
 Grosse Läufe **nacheinander**, mit mehreren GB freiem Speicher ausführen.
 Originale: `data/raw/external/`; separate Datenbank: `data/processed/swiss.sqlite`;
 Exportzeiger und Qualitätszahlen: `data/processed/swiss/current.json`.
-Die Pfade bleiben Git-ignoriert. Übergabe: [CODEX_TO_CLAUDE_HANDOFF.md](docs/CODEX_TO_CLAUDE_HANDOFF.md).
+Die Pfade bleiben Git-ignoriert. Aktueller Stand: [STATUS.md](STATUS.md).
 Kein vollständiger Aktien-/ETF-Katalog; GLEIF-Fondsrechtsträger sind keine ETF-Anteilsklassen.
 
 **Globale Firmen-/Ticker-Kandidaten (Wikidata, weltweit, nur lokal durchsuchbar):**

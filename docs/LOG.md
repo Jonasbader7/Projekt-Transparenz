@@ -2,6 +2,23 @@
 
 Neueste Einträge oben.
 
+## 17.12.2026 – Claude Code (Cloud-Session): Anleitungen ohne persönlichen Pfad
+
+- Auftrag Jonas (aus der Arbeit an der Portfolio-Seite, die auf dieses Repository verlinkt):
+  «Ja, beide korrigieren» – den lokalen Pfad aus den öffentlichen Anleitungen entfernen.
+- `cd "C:\Users\…\Projekt Transparenz"` heisst jetzt `cd "…\Projekt Transparenz"`, wie es
+  CLAUDE.md für Anleitungen vorsieht: README, STATUS, `docs/GLOBAL_MARKET_CATALOG.md`,
+  `docs/AUTONOMOUS_UPDATES.md`. Unverändert: CLAUDE.md (Projektgedächtnis braucht den
+  echten Ordner) und `docs/CODEX_TO_CLAUDE_HANDOFF.md` (historisch).
+- README verweist am Ende der Kommandozeile auf `STATUS.md` statt auf die historische
+  Codex-Übergabe. STATUS: Zeile «Git» nachgeführt (D-062 und D-063 sind auf GitHub).
+- Keine Daten, kein Code, keine Entscheide geändert; Website nicht neu erzeugt (kein Inhalt
+  betroffen).
+- **Geprüft** (frische Umgebung, Python 3.13, nicht Jonas' PC): pytest 404 bestanden, Ruff
+  sauber.
+- Skills: keine verwendet. Werkzeuge: Shell (bash) in einer Cloud-Umgebung, Git, `gh api`
+  für Pull Request und Merge.
+
 ## 22.11.2026 – Claude (Opus 5.5): Phase 2 abgeschlossen (D-063), N-PORT aufgeräumt, Analytics
 
 - Auftrag Jonas: «analytics dashboard zeugs, mach einen eigenen ordner … dass er richtig

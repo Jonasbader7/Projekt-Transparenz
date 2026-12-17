@@ -8,7 +8,7 @@ zuvor an DNS gescheitert waren (siehe STATUS.md für die aktuellen Zahlen).
 ## Einmalig auf dem PC ausführen
 
 ```powershell
-Set-Location 'C:\Users\Bader\OneDrive\Desktop\Projekt Transparenz'
+Set-Location '…\Projekt Transparenz'
 & .\scripts\install_autonomous_update.ps1
 & .\.venv\Scripts\python.exe .\scripts\autonomous_update.py
 ```
